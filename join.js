@@ -105,7 +105,7 @@ export async function handleJoin(request, env) {
       });
     }
 
-    // Add to Mailchimp tagged "Members" (plus "Founding Sponsors" for that tier),
+    // Add to Mailchimp tagged "Member" (plus "Founding Sponsors" for that tier),
     // which triggers the membership
     // welcome automation. Runs after the application email above succeeds;
     // failures here don't block the application -- Resend is the critical path.
@@ -117,7 +117,7 @@ export async function handleJoin(request, env) {
           PHONE: data.contactPhone,
           COMPANY: data.orgName
         },
-        tags: data.tier === "Founding Sponsor" ? ["Members", "Founding Sponsors"] : ["Members"],
+        tags: data.tier === "Founding Sponsor" ? ["Member", "Founding Sponsors"] : ["Member"],
         env
       });
     } catch (mcErr) {

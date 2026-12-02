@@ -1,5 +1,5 @@
 // Shared helper for adding/updating a Mailchimp contact and applying a tag.
-// Used by subscribe.js (tag: "Newsletter") and join.js (tags: "Members", plus
+// Used by subscribe.js (tag: "Newsletter") and join.js (tags: "Member", plus
 // "Founding Sponsors" for that tier).
 //
 // Both forms feed into the SAME Mailchimp audience -- per-form behavior (which
@@ -76,7 +76,7 @@ export function splitName(full) {
   return { FNAME: parts.shift() || "", LNAME: parts.join(" ") };
 }
 
-// tags: Mailchimp tag names to apply, e.g. ["Newsletter"] or ["Members", "Founding Sponsors"].
+// tags: Mailchimp tag names to apply, e.g. ["Newsletter"] or ["Member", "Founding Sponsors"].
 export async function addToMailchimp({ email, mergeFields, tags, env }) {
   const missing = ["MAILCHIMP_API_KEY", "MAILCHIMP_AUDIENCE_ID", "MAILCHIMP_SERVER_PREFIX"].filter((k) => !env[k]);
   if (missing.length) {
