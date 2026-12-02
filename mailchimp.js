@@ -1,5 +1,6 @@
 // Shared helper for adding/updating a Mailchimp contact and applying a tag.
-// Used by both subscribe.js (tag: "Newsletter") and join.js (tag: "Member").
+// Used by subscribe.js (tag: "Newsletter") and join.js (tags: "Members", plus
+// "Founding Sponsors" for that tier).
 //
 // Both forms feed into the SAME Mailchimp audience -- per-form behavior (which
 // welcome email fires) is controlled entirely by which tag gets applied here,
@@ -75,15 +76,8 @@ export function splitName(full) {
   return { FNAME: parts.shift() || "", LNAME: parts.join(" ") };
 }
 
-// Which audience a contact goes to. Members can go to their own audience by
-// setting MAILCHIMP_MEMBERS_AUDIENCE_ID in Cloudflare; otherwise everyone goes
-// to MAILCHIMP_AUDIENCE_ID and the tag ("Newsletter" / "Member") tells them apart.
-function audienceFor(tag, env) {
-  if (tag === "Member" && env.MAILCHIMP_MEMBERS_AUDIENCE_ID) return env.MAILCHIMP_MEMBERS_AUDIENCE_ID;
-  return env.MAILCHIMP_AUDIENCE_ID;
-}
-
-export async function addToMailchimp({ email, mergeFields, tag, env }) {
+// tags: Mailchimp tag names to apply, e.g. ["Newsletter"] or ["Members", "Founding Sponsors"].
+export async function addToMailchimp({ email, mergeFields, tags, env }) {
   const missing = ["MAILCHIMP_API_KEY", "MAILCHIMP_AUDIENCE_ID", "MAILCHIMP_SERVER_PREFIX"].filter((k) => !env[k]);
   if (missing.length) {
     // Don't block the form, but say so loudly in the Worker logs.
@@ -92,7 +86,7 @@ export async function addToMailchimp({ email, mergeFields, tag, env }) {
   }
 
   const prefix = String(env.MAILCHIMP_SERVER_PREFIX).trim();
-  const listId = String(audienceFor(tag, env)).trim();
+  const listId = String(env.MAILCHIMP_AUDIENCE_ID).trim();
   const cleanEmail = String(email).trim();
   const subscriberHash = md5(cleanEmail.toLowerCase());
   const authHeader = "Basic " + btoa(`anystring:${String(env.MAILCHIMP_API_KEY).trim()}`);
@@ -131,11 +125,11 @@ export async function addToMailchimp({ email, mergeFields, tag, env }) {
     return; // don't attempt tagging if the member upsert itself failed
   }
 
-  // Step 2: apply the tag, which triggers the matching welcome automation.
+  // Step 2: apply the tag(s), which trigger the matching welcome automations.
   const tagRes = await fetch(`${base}/tags`, {
     method: "POST",
     headers: { "Authorization": authHeader, "Content-Type": "application/json" },
-    body: JSON.stringify({ tags: [{ name: tag, status: "active" }] })
+    body: JSON.stringify({ tags: (tags || []).map((name) => ({ name, status: "active" })) })
   });
 
   if (!tagRes.ok) {

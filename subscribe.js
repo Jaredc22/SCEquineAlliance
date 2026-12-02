@@ -87,7 +87,7 @@ export async function handleSubscribe(request, env) {
           PHONE: phone,
           [ZIP_MERGE_TAG]: zip
         },
-        tag: "Newsletter",
+        tags: ["Newsletter"],
         env
       });
     } catch (mcErr) {
