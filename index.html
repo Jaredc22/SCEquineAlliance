@@ -61,7 +61,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .nav-logo img, .nav-logo-svg{
     height:150px; width:auto; object-fit:contain; display:block;
   }
-  .nav-logo img.logo-mobile{display:none;}
+  /* Photo hero is dark behind the logo, so use the white logo at every size */
+  .nav-logo img.logo-desktop{display:none;}
+  .nav-logo img.logo-mobile{display:block;}
   .navlinks{display:flex; gap:34px;}
   .navlinks a{
     color:rgba(255,255,255,.85); text-decoration:none; font-size:14.5px; font-weight:500;
@@ -80,10 +82,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .hero{
     position:relative; height:100vh; min-height:640px; color:var(--white); overflow:hidden;
   }
-  .hero-bg{position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover;}
+  /* Photo hero: slow crossfade + gentle zoom through approved photos */
+  .hero-slides{position:absolute; inset:0; z-index:0; overflow:hidden; background:var(--sc-blue);}
+  .hero-slide{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity 1.8s ease; will-change:opacity, transform;
+  }
+  .hero-slide.is-active{opacity:1; animation:heroZoom 8s ease-out forwards;}
+  @keyframes heroZoom{from{transform:scale(1.08);} to{transform:scale(1);}}
+  .hero-dots{
+    position:absolute; z-index:3; left:48px; bottom:40px; display:flex; gap:10px;
+  }
+  .hero-dots button{
+    width:28px; height:3px; padding:0; border:0; border-radius:2px; cursor:pointer;
+    background:rgba(255,255,255,.4); transition:background .3s ease;
+  }
+  .hero-dots button.is-active{background:var(--white);}
+  .hero-dots button:focus-visible{outline:2px solid var(--gold); outline-offset:4px;}
+  @media (prefers-reduced-motion: reduce){
+    .hero-slide{transition:none;}
+    .hero-slide.is-active{animation:none;}
+  }
+  @media (max-width:820px){ .hero-dots{left:24px; bottom:28px;} }
   .hero::after{
     content:""; position:absolute; inset:0; z-index:1;
-    background:rgba(4,46,86,.38);
+    /* Dark behind the headline, clear on the right so the photos stay vivid */
+    background:
+      linear-gradient(90deg, rgba(4,46,86,.82) 0%, rgba(4,46,86,.6) 32%, rgba(4,46,86,.12) 68%, rgba(4,46,86,0) 100%),
+      linear-gradient(0deg, rgba(4,46,86,.45) 0%, rgba(4,46,86,0) 30%);
+  }
+  @media (max-width:820px){
+    .hero::after{background:linear-gradient(180deg, rgba(4,46,86,.35) 0%, rgba(4,46,86,.55) 45%, rgba(4,46,86,.8) 100%);}
   }
   .hero::before{
     content:""; position:absolute; inset:0; z-index:1;
@@ -321,11 +350,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <header class="hero">
-  <video class="hero-bg" id="heroVideo" muted loop playsinline preload="none"
-         poster="https://images.unsplash.com/photo-1694446942933-bc29e37df9f3?fm=jpg&q=80&w=2400&auto=format&fit=crop">
-  </video>
-  <img class="hero-bg" id="heroStaticImg" style="display:none;"
-       src="https://images.unsplash.com/photo-1694446942933-bc29e37df9f3?fm=jpg&q=80&w=2400&auto=format&fit=crop" alt="">
+  <div class="hero-slides">
+    <img class="hero-slide is-active" src="photos/jumper-bruces-field-2000.webp" srcset="photos/jumper-bruces-field-1200.webp 1200w, photos/jumper-bruces-field-2000.webp 2000w" sizes="100vw" style="object-position:center 30%;" alt="Show jumper clearing a fence at Bruce's Field, Aiken Horse Park" fetchpriority="high">
+    <img class="hero-slide" data-src="photos/training-gallop-2000.webp" data-srcset="photos/training-gallop-1200.webp 1200w, photos/training-gallop-2000.webp 2000w" sizes="100vw" style="object-position:62% center;" alt="Thoroughbred galloping on a South Carolina training track">
+    <img class="hero-slide" data-src="photos/hunter-chestnut-2000.webp" data-srcset="photos/hunter-chestnut-1200.webp 1200w, photos/hunter-chestnut-2000.webp 2000w" sizes="100vw" style="object-position:center 35%;" alt="Chestnut hunter clearing a fence in South Carolina">
+    <img class="hero-slide" data-src="photos/jumper-grey-314-2000.webp" data-srcset="photos/jumper-grey-314-1200.webp 1200w, photos/jumper-grey-314-2000.webp 2000w" sizes="100vw" style="object-position:45% center;" alt="Grey show jumper clearing a fence in South Carolina">
+  </div>
   <nav>
     <a class="nav-logo" href="index.html">
       <img class="logo-desktop" src="SCEAFinalLogo.png" alt="South Carolina Equine Alliance">
@@ -347,6 +377,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p>Dedicated to supporting and promoting South Carolina&rsquo;s horse industry.</p>
     <a class="cta-btn" href="#signup">Get to the Gate</a>
   </div>
+  <div class="hero-dots" role="group" aria-label="Hero photos"></div>
 </header>
 
 <div class="wrap">
@@ -362,7 +393,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
       <div class="split-media">
-        <img src="horsehome.jpg" alt="Horse on a South Carolina farm">
+        <img src="photos/hunter-aiken-portrait-1000.webp" alt="Hunter clearing a fence at Aiken Horse Park" loading="lazy">
       </div>
     </div>
   </section>
@@ -370,7 +401,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <section class="impact">
-  <img class="impact-watermark" src="horsestat.jpg" alt="">
+  <img class="impact-watermark" src="photos/hunter-chestnut-1200.webp" alt="" loading="lazy">
   <div class="wrap">
     <h2>A Billion-Dollar Industry, Right Here in South Carolina</h2>
     <div class="impact-stats">
@@ -413,7 +444,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="carousel-wrap">
       <div class="carousel-track" id="memberTrack">
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1566068256639-2f046b164a98?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Aiken Horse Park">
+          <img src="photos/hunter-bruces-field-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="AikenHorsePark.png" alt="Aiken Horse Park">
             <span class="badge-label">Aiken Horse Park</span>
@@ -421,7 +452,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1573751055635-a0ad5937fd37?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Camden Racing">
+          <img src="photos/training-gallop-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="CamdenRacing.png" alt="Camden Racing">
             <span class="badge-label">Camden Racing</span>
@@ -429,7 +460,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1573751056139-2ab65b6b03be?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Aiken Steeplechase">
+          <img src="photos/steeplechase-start-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="AikenSteeple.png" alt="Aiken Steeplechase">
             <span class="badge-label">Aiken Steeplechase</span>
@@ -437,7 +468,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1573751056139-2ab65b6b03be?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Aiken Polo Club">
+          <img src="photos/jumper-grey-314-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="AikenPoloClub.png" alt="Aiken Polo Club">
             <span class="badge-label">Aiken Polo Club</span>
@@ -445,7 +476,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1450052590821-8bf91254a353?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Steeplechase of Charleston">
+          <img src="photos/training-gallop-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="SteepleCharleston.png" alt="Steeplechase of Charleston">
             <span class="badge-label">Steeplechase of Charleston</span>
@@ -453,7 +484,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1611540253975-19c1f87a8555?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="South Carolina Jockey Club">
+          <img src="photos/jumper-488-portrait-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="SouthCarolinaJockeyClub.png" alt="South Carolina Jockey Club">
             <span class="badge-label">South Carolina Jockey Club</span>
@@ -461,7 +492,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1611540253975-19c1f87a8555?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Long Leaf Stable">
+          <img src="photos/hunter-chestnut-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="LongLeaf.png" alt="Long Leaf Stable">
             <span class="badge-label">Long Leaf Stable</span>
@@ -469,7 +500,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1611540253975-19c1f87a8555?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Southern Equine Service">
+          <img src="photos/hunter-aiken-portrait-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="SouthernEquineService.png" alt="Southern Equine Service">
             <span class="badge-label">Southern Equine Service</span>
@@ -477,7 +508,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1611540253975-19c1f87a8555?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="South Carolina Thoroughbred Owners & Breeders Association">
+          <img src="photos/jumper-bruces-field-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="SCTOBA.png" alt="South Carolina Thoroughbred Owners & Breeders Association">
             <span class="badge-label">South Carolina Thoroughbred Owners & Breeders Association</span>
@@ -485,7 +516,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1611540253975-19c1f87a8555?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Travis Durr Training Center">
+          <img src="photos/training-gallop-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="Durr.png" alt="Travis Durr Training Center">
             <span class="badge-label">Travis Durr Training Center</span>
@@ -493,7 +524,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1576692194458-ea3f97b227af?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="DFG Stables">
+          <img src="photos/hunter-bruces-field-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="DFGStables.webp" alt="DFG Stables">
             <span class="badge-label">DFG Stables</span>
@@ -501,7 +532,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1576692194458-ea3f97b227af?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Virginia Equine Alliance">
+          <img src="photos/racing-post-parade-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="VirginiaEquineAlliance.jpg" alt="Virginia Equine Alliance">
             <span class="badge-label">Virginia Equine Alliance</span>
@@ -509,7 +540,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1576692194458-ea3f97b227af?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Carolina Cup">
+          <img src="photos/steeplechase-start-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="CarolinaCup.png" alt="Carolina Cup">
             <span class="badge-label">Carolina Cup</span>
@@ -517,7 +548,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1566068256639-2f046b164a98?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="South Carolina Equine Park">
+          <img src="photos/jumper-grey-314-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="SCEquinePark.jpg" alt="South Carolina Equine Park">
             <span class="badge-label">South Carolina Equine Park</span>
@@ -525,7 +556,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div></div>
         </div>
         <div class="carousel-slide">
-          <img src="https://images.unsplash.com/photo-1573751055635-a0ad5937fd37?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="Horse Necessities">
+          <img src="photos/hunter-chestnut-card.webp" alt="" loading="lazy">
           <div class="member-badge"><div class="badge-circle">
             <img src="HorseNecessities.png" alt="Horse Necessities">
             <span class="badge-label">Horse Necessities</span>
@@ -585,32 +616,49 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <script>
-  // Mobile gets a static image only — the video source is never attached, so it's
-  // never downloaded. Desktop gets the video, added dynamically so mobile skips it entirely.
-  const heroVideo = document.getElementById("heroVideo");
-  const heroStaticImg = document.getElementById("heroStaticImg");
-  const isMobileHero = () => window.matchMedia("(max-width:820px)").matches;
+  // Hero: crossfade through approved photos. The first loads with the page; the
+  // rest load after it, so they never slow down the first paint.
+  (function(){
+    const slides = Array.from(document.querySelectorAll('.hero-slide'));
+    const dotsWrap = document.querySelector('.hero-dots');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0, timer = null;
+    const INTERVAL = 6500;
 
-  function setupHeroMedia(){
-    if (isMobileHero()) {
-      heroVideo.style.display = "none";
-      heroStaticImg.style.display = "block";
-      heroVideo.pause();
-    } else {
-      heroStaticImg.style.display = "none";
-      heroVideo.style.display = "block";
-      if (!heroVideo.querySelector("source")) {
-        const source = document.createElement("source");
-        source.src = "horsehero.mp4";
-        source.type = "video/mp4";
-        heroVideo.appendChild(source);
-        heroVideo.load();
+    const dots = slides.map((slide, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Show photo ' + (i + 1) + ' of ' + slides.length);
+      if (i === 0) { b.classList.add('is-active'); b.setAttribute('aria-current', 'true'); }
+      b.addEventListener('click', () => { show(i); restart(); });
+      dotsWrap.appendChild(b);
+      return b;
+    });
+
+    function load(slide){
+      if (slide.dataset.src){
+        slide.srcset = slide.dataset.srcset;
+        slide.src = slide.dataset.src;
+        delete slide.dataset.src; delete slide.dataset.srcset;
       }
-      heroVideo.play().catch(() => {});
     }
-  }
-  setupHeroMedia();
-  window.addEventListener("resize", setupHeroMedia);
+    function show(i){
+      if (i === current) return;
+      load(slides[i]);
+      slides[current].classList.remove('is-active');
+      dots[current].classList.remove('is-active'); dots[current].removeAttribute('aria-current');
+      current = i;
+      slides[i].classList.add('is-active');
+      dots[i].classList.add('is-active'); dots[i].setAttribute('aria-current', 'true');
+    }
+    function next(){ show((current + 1) % slides.length); }
+    function restart(){
+      clearInterval(timer);
+      if (!reduceMotion && !document.hidden) timer = setInterval(next, INTERVAL);
+    }
+    window.addEventListener('load', () => { slides.forEach(load); restart(); });
+    document.addEventListener('visibilitychange', restart);
+  })();
 
   const signupForm = document.getElementById("signupForm");
   const signupBtn = document.getElementById("signupBtn");
