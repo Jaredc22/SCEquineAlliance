@@ -1,7 +1,7 @@
 // Handles the newsletter signup form (homepage + Get Involved page).
 // Imported and routed to by worker.js -- see that file for routing.
 
-import { addToMailchimp, ZIP_MERGE_TAG } from "./mailchimp.js";
+import { addToMailchimp, splitName, ZIP_MERGE_TAG } from "./mailchimp.js";
 
 export async function handleSubscribe(request, env) {
   let data;
@@ -83,7 +83,7 @@ export async function handleSubscribe(request, env) {
       await addToMailchimp({
         email,
         mergeFields: {
-          FNAME: name,
+          ...splitName(name),
           PHONE: phone,
           [ZIP_MERGE_TAG]: zip
         },

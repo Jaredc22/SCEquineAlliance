@@ -1,7 +1,7 @@
 // Handles the membership application form submission.
 // Imported and routed to by worker.js -- see that file for routing.
 
-import { addToMailchimp } from "./mailchimp.js";
+import { addToMailchimp, splitName } from "./mailchimp.js";
 
 export async function handleJoin(request, env) {
   let data;
@@ -112,7 +112,7 @@ export async function handleJoin(request, env) {
       await addToMailchimp({
         email: data.contactEmail,
         mergeFields: {
-          FNAME: data.contactName,
+          ...splitName(data.contactName),
           PHONE: data.contactPhone,
           COMPANY: data.orgName
         },

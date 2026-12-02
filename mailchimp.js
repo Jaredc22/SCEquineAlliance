@@ -69,32 +69,61 @@ function md5(str) {
   return toHex(a0) + toHex(b0) + toHex(c0) + toHex(d0);
 }
 
+// Split "Jane Q. Smith" into FNAME "Jane" / LNAME "Q. Smith".
+export function splitName(full) {
+  const parts = String(full || "").trim().split(/\s+/).filter(Boolean);
+  return { FNAME: parts.shift() || "", LNAME: parts.join(" ") };
+}
+
+// Which audience a contact goes to. Members can go to their own audience by
+// setting MAILCHIMP_MEMBERS_AUDIENCE_ID in Cloudflare; otherwise everyone goes
+// to MAILCHIMP_AUDIENCE_ID and the tag ("Newsletter" / "Member") tells them apart.
+function audienceFor(tag, env) {
+  if (tag === "Member" && env.MAILCHIMP_MEMBERS_AUDIENCE_ID) return env.MAILCHIMP_MEMBERS_AUDIENCE_ID;
+  return env.MAILCHIMP_AUDIENCE_ID;
+}
+
 export async function addToMailchimp({ email, mergeFields, tag, env }) {
-  if (!env.MAILCHIMP_API_KEY || !env.MAILCHIMP_AUDIENCE_ID || !env.MAILCHIMP_SERVER_PREFIX) {
-    // Mailchimp isn't configured -- fail silently rather than blocking the
-    // form. The email notification (Resend) is the critical path; Mailchimp
-    // is a nice-to-have on top of it.
+  const missing = ["MAILCHIMP_API_KEY", "MAILCHIMP_AUDIENCE_ID", "MAILCHIMP_SERVER_PREFIX"].filter((k) => !env[k]);
+  if (missing.length) {
+    // Don't block the form, but say so loudly in the Worker logs.
+    console.error("Mailchimp skipped -- missing Cloudflare variable(s):", missing.join(", "));
     return;
   }
 
-  const prefix = env.MAILCHIMP_SERVER_PREFIX;
-  const listId = env.MAILCHIMP_AUDIENCE_ID;
-  const subscriberHash = md5(email.toLowerCase());
-  const authHeader = "Basic " + btoa(`anystring:${env.MAILCHIMP_API_KEY}`);
+  const prefix = String(env.MAILCHIMP_SERVER_PREFIX).trim();
+  const listId = String(audienceFor(tag, env)).trim();
+  const cleanEmail = String(email).trim();
+  const subscriberHash = md5(cleanEmail.toLowerCase());
+  const authHeader = "Basic " + btoa(`anystring:${String(env.MAILCHIMP_API_KEY).trim()}`);
+  const base = `https://${prefix}.api.mailchimp.com/3.0/lists/${listId}/members/${subscriberHash}`;
+
+  // Drop empty values -- Mailchimp rejects some empty/badly formatted fields.
+  const fields = Object.fromEntries(
+    Object.entries(mergeFields || {}).filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== "")
+      .map(([k, v]) => [k, String(v).trim()])
+  );
+
+  const upsert = (merge_fields) => fetch(base, {
+    method: "PUT",
+    headers: { "Authorization": authHeader, "Content-Type": "application/json" },
+    body: JSON.stringify({ email_address: cleanEmail, status_if_new: "subscribed", merge_fields })
+  });
 
   // Step 1: add or update the contact.
-  const memberRes = await fetch(`https://${prefix}.api.mailchimp.com/3.0/lists/${listId}/members/${subscriberHash}`, {
-    method: "PUT",
-    headers: {
-      "Authorization": authHeader,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      email_address: email,
-      status_if_new: "subscribed",
-      merge_fields: mergeFields
-    })
-  });
+  let memberRes = await upsert(fields);
+
+  // If Mailchimp rejects the extra fields (e.g. a phone format rule, or a merge
+  // tag that doesn't exist in this audience), retry with just the name so the
+  // person still lands in the audience.
+  if (memberRes.status === 400) {
+    const errText = await memberRes.text();
+    console.error("Mailchimp rejected merge fields, retrying with name only:", errText);
+    const nameOnly = {};
+    if (fields.FNAME) nameOnly.FNAME = fields.FNAME;
+    if (fields.LNAME) nameOnly.LNAME = fields.LNAME;
+    memberRes = await upsert(nameOnly);
+  }
 
   if (!memberRes.ok) {
     const errText = await memberRes.text();
@@ -103,15 +132,10 @@ export async function addToMailchimp({ email, mergeFields, tag, env }) {
   }
 
   // Step 2: apply the tag, which triggers the matching welcome automation.
-  const tagRes = await fetch(`https://${prefix}.api.mailchimp.com/3.0/lists/${listId}/members/${subscriberHash}/tags`, {
+  const tagRes = await fetch(`${base}/tags`, {
     method: "POST",
-    headers: {
-      "Authorization": authHeader,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      tags: [{ name: tag, status: "active" }]
-    })
+    headers: { "Authorization": authHeader, "Content-Type": "application/json" },
+    body: JSON.stringify({ tags: [{ name: tag, status: "active" }] })
   });
 
   if (!tagRes.ok) {

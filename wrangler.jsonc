@@ -2,6 +2,13 @@
   "name": "scequinealliance",
   "compatibility_date": "2026-10-13",
   "main": "worker.js",
+  // Keep variables set in the Cloudflare dashboard across deploys. Without
+  // this, every push (wrangler deploy) wipes plain-text dashboard variables
+  // such as MAILCHIMP_AUDIENCE_ID / MAILCHIMP_SERVER_PREFIX.
+  "keep_vars": true,
+  // Persist console logs (Workers -> scequinealliance -> Logs) so Mailchimp
+  // errors are visible instead of disappearing.
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
