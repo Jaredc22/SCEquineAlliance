@@ -89,6 +89,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .event-title{
     font-family:'Playfair Display',serif; font-weight:800; font-size:26px; color:var(--sc-blue); margin:0 0 10px;
   }
+  .event-link{
+    align-self:flex-start; font-family:'Inter',sans-serif; font-weight:700; font-size:13px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--sc-blue); text-decoration:none; border-bottom:2px solid var(--gold); padding-bottom:2px;
+  }
+  .event-link:hover{color:var(--red);}
+  .event-card{position:relative; transition:box-shadow .2s, transform .2s;}
+  .event-card:has(.event-link):hover{box-shadow:0 10px 28px rgba(0,0,0,.12); transform:translateY(-2px);}
+  .event-link::after{content:""; position:absolute; inset:0;}
+  .event-card:has(.event-link:hover) .event-link{color:var(--red);}
   .event-date-line{
     font-family:'Inter',sans-serif; font-weight:600; font-size:14.5px; color:var(--gray-slate); margin:0 0 16px;
   }
@@ -181,6 +190,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="event-tag">SCEA is a Proud Sponsor</span>
           <h2 class="event-title">Aiken Steeplechase</h2>
           <p class="event-date-line">October 31, 2026 &middot; Aiken, SC</p>
+          <a class="event-link" href="https://aikensteeplechase.com" target="_blank" rel="noopener">Event Website &rarr;</a>
         </div>
       </div>
 
@@ -193,6 +203,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="event-tag">SCEA is a Proud Sponsor</span>
           <h2 class="event-title">Steeplechase of Charleston</h2>
           <p class="event-date-line">November 15, 2026 &middot; Charleston, SC</p>
+          <a class="event-link" href="https://steeplechaseofcharleston.com" target="_blank" rel="noopener">Event Website &rarr;</a>
         </div>
       </div>
 
@@ -205,6 +216,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="event-tag">SCEA is a Proud Sponsor</span>
           <h2 class="event-title">Colonial Cup Camden</h2>
           <p class="event-date-line">November 22, 2026 &middot; Camden, SC</p>
+          <a class="event-link" href="https://carolinacup.org/colonialcup/" target="_blank" rel="noopener">Event Website &rarr;</a>
         </div>
       </div>
 
@@ -217,6 +229,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="event-tag">SCEA is a Proud Sponsor</span>
           <h2 class="event-title">Grand-Prix Eventing at Bruce&rsquo;s Field</h2>
           <p class="event-date-line">February 26&ndash;27, 2027 &middot; Aiken, SC</p>
+          <a class="event-link" href="https://aikenhorsepark.org/eventing" target="_blank" rel="noopener">Event Website &rarr;</a>
         </div>
       </div>
 
