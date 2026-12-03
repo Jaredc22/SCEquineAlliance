@@ -353,8 +353,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="hero-slides">
     <img class="hero-slide is-active" src="photos/jumper-bruces-field-2000.webp" srcset="photos/jumper-bruces-field-1200.webp 1200w, photos/jumper-bruces-field-2000.webp 2000w" sizes="100vw" style="object-position:center 30%;" alt="Show jumper clearing a fence at Bruce's Field, Aiken Horse Park" fetchpriority="high">
     <img class="hero-slide" data-src="photos/training-gallop-2000.webp" data-srcset="photos/training-gallop-1200.webp 1200w, photos/training-gallop-2000.webp 2000w" sizes="100vw" style="object-position:62% center;" alt="Thoroughbred galloping on a South Carolina training track">
-    <img class="hero-slide" data-src="photos/hunter-chestnut-2000.webp" data-srcset="photos/hunter-chestnut-1200.webp 1200w, photos/hunter-chestnut-2000.webp 2000w" sizes="100vw" style="object-position:center 35%;" alt="Chestnut hunter clearing a fence in South Carolina">
     <img class="hero-slide" data-src="photos/jumper-grey-314-2000.webp" data-srcset="photos/jumper-grey-314-1200.webp 1200w, photos/jumper-grey-314-2000.webp 2000w" sizes="100vw" style="object-position:45% center;" alt="Grey show jumper clearing a fence in South Carolina">
+    <img class="hero-slide" data-src="photos/racing-post-parade-960.webp" style="object-position:center 12%;" alt="Jockeys and pony rider in the post parade before a race">
   </div>
   <nav>
     <a class="nav-logo" href="index.html">
@@ -637,7 +637,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     function load(slide){
       if (slide.dataset.src){
-        slide.srcset = slide.dataset.srcset;
+        if (slide.dataset.srcset) slide.srcset = slide.dataset.srcset;
         slide.src = slide.dataset.src;
         delete slide.dataset.src; delete slide.dataset.srcset;
       }
