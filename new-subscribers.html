@@ -84,8 +84,11 @@
 
   /* -------- Right: scrolling content -------- */
   .content{flex:1; min-width:0;}
-  .content-hero{position:relative; padding:0; aspect-ratio:3/2; overflow:hidden; background:var(--navy-ink);}
-  .content-hero img{width:100%; height:100%; object-fit:cover; object-position:center 40%;}
+  .content-hero{position:relative; padding:0; height:260px; overflow:hidden; background:var(--navy-ink);}
+  .content-hero img{width:100%; height:100%; object-fit:cover; object-position:center 42%;}
+  @media (max-width:900px){
+    .content-hero{height:200px;}
+  }
 
   .content-inner{max-width:640px; margin:0 auto; padding:56px 40px 64px;}
   .content-inner h2{
@@ -165,7 +168,7 @@
       <img src="photos/jumper-bruces-field-2000.webp" alt="Show jumper clearing a fence in South Carolina" loading="lazy">
     </div>
     <div class="content-inner">
-      <p class="lede-in">South Carolina's horse industry is a $1.9B part of this state &mdash; and it needs people who'll speak up for it. That's what this list is for.</p>
+      <p class="lede-in">South Carolina's horse industry is a $1.9B part of this state, and it needs people who'll speak up for it. That's what this list is for.</p>
 
       <div class="impact-stats">
         <div class="impact-stat">
