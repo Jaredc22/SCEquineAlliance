@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the Herd — South Carolina Equine Alliance</title>
+<meta name="description" content="Stay connected to South Carolina's billion-dollar horse industry. Get news, events, and advocacy updates from the South Carolina Equine Alliance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sc-blue: #042E56;
+    --navy-ink: #16233A;
+    --cream: #FAF8F4;
+    --white: #FFFFFF;
+    --gold: #A9803D;
+    --red: #DD2417;
+    --gray-slate: #626C7A;
+    --gray-line: #DCE0E5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--cream); color:var(--navy-ink);
+    font-family:'Inter', system-ui, sans-serif; line-height:1.6; font-size:16px;
+  }
+  img{display:block; width:100%; height:100%; object-fit:cover;}
+  a{color:inherit;}
+
+  /* ---------- Two-column layout: form always visible beside content ---------- */
+  .page{display:flex; min-height:100vh;}
+
+  /* -------- Left: sticky signup panel -------- */
+  .signup-panel{
+    width:440px; flex-shrink:0; background:var(--sc-blue); color:var(--white);
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    padding:40px 40px 32px; display:flex; flex-direction:column;
+  }
+  .signup-panel .logo{margin-bottom:28px;}
+  .signup-panel .logo img{height:54px; width:auto; object-fit:contain;}
+  .signup-panel h1{
+    font-family:'Playfair Display', serif; font-weight:900; font-size:27px; margin:0 0 10px; line-height:1.25;
+  }
+  .signup-panel p.sub{color:#CBD8E5; font-size:14.5px; margin:0 0 26px;}
+
+  form.gate{display:flex; flex-direction:column; gap:12px;}
+  form.gate input{
+    padding:13px 14px; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.06); color:var(--white); border-radius:2px;
+    font-family:'Inter',sans-serif; font-size:15px;
+  }
+  form.gate input::placeholder{color:#9FB0C4;}
+  form.gate input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  .form-consent{
+    display:flex; gap:9px; align-items:flex-start; text-align:left;
+    font-size:12px; line-height:1.55; color:#A9B7C8; margin-top:2px;
+  }
+  .form-consent input[type="checkbox"]{margin-top:3px; width:auto; accent-color:var(--red); flex-shrink:0;}
+  .form-consent a{color:var(--white); text-decoration:underline;}
+  .form-status{font-size:13.5px; margin-top:2px; display:none;}
+  .form-status.success{color:#8fe0ab; display:block;}
+  .form-status.error{color:#f0a6a6; display:block;}
+  form.gate button{
+    margin-top:4px; padding:15px 20px; background:var(--red); color:var(--white);
+    border:none; border-radius:2px; font-family:'Inter',sans-serif; font-weight:700; font-size:14.5px;
+    letter-spacing:.03em; text-transform:uppercase; cursor:pointer;
+  }
+  form.gate button:hover{background:#b81d13;}
+
+  .signup-divider{
+    display:flex; align-items:center; gap:14px; margin:26px 0 20px; color:#6E84A0;
+    font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+  }
+  .signup-divider::before, .signup-divider::after{content:""; flex:1; height:1px; background:rgba(255,255,255,.18);}
+  .member-cta{
+    display:block; text-align:center; background:transparent; color:var(--white); text-decoration:none;
+    border:1.5px solid rgba(255,255,255,.4);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13.5px; letter-spacing:.04em; text-transform:uppercase;
+    padding:14px 20px; border-radius:2px;
+  }
+  .member-cta:hover{border-color:var(--white); background:rgba(255,255,255,.06);}
+
+  .signup-panel .panel-footer{margin-top:auto; padding-top:24px; font-size:11px; color:#7489A2;}
+  .signup-panel .panel-footer a{text-decoration:underline;}
+
+  /* -------- Right: scrolling content -------- */
+  .content{flex:1; min-width:0;}
+  .content-hero{position:relative; padding:0; aspect-ratio:16/7; overflow:hidden; background:var(--navy-ink);}
+  .content-hero img{width:100%; height:100%; object-fit:cover;}
+
+  .content-inner{max-width:640px; margin:0 auto; padding:56px 40px 64px;}
+  .content-inner h2{
+    font-family:'Playfair Display', serif; font-weight:800; font-size:24px; color:var(--sc-blue); margin:0 0 14px;
+  }
+  .content-inner p{color:#3B4657; font-size:16px; margin:0 0 16px;}
+
+  .impact-stats{display:flex; gap:0; margin:28px 0 8px; border-top:1px solid var(--gray-line); border-bottom:1px solid var(--gray-line); padding:26px 0;}
+  .impact-stat{flex:1; text-align:center; position:relative;}
+  .impact-stat + .impact-stat::before{
+    content:""; position:absolute; left:0; top:4px; bottom:4px; width:1px; background:var(--gray-line);
+  }
+  .impact-num{font-family:'Playfair Display', serif; font-weight:900; font-size:28px; color:var(--sc-blue);}
+  .impact-label{font-size:12px; color:var(--gray-slate); margin-top:5px; line-height:1.4;}
+  .impact-source{font-size:11.5px; color:#8A97A8; margin:14px 0 0;}
+  .impact-source a{color:var(--sc-blue); text-decoration:underline;}
+
+  .heritage-stat{display:flex; gap:40px; margin-top:20px;}
+  .heritage-stat .num{font-family:'Playfair Display', serif; font-weight:900; font-size:26px; color:var(--red);}
+  .heritage-stat .num span{display:block; font-family:'Inter',sans-serif; font-weight:600; font-size:11.5px; color:var(--gray-slate); margin-top:4px;}
+
+  @media (max-width:900px){
+    .page{flex-direction:column;}
+    .signup-panel{position:static; width:100%; height:auto;}
+    .content-inner{padding:40px 24px 48px;}
+  }
+
+  .social-bar{
+    background:var(--red); padding:16px 24px; display:flex; justify-content:center;
+    align-items:center; gap:40px; flex-wrap:wrap;
+  }
+  .social-bar a{
+    display:flex; align-items:center; gap:10px; color:var(--white); text-decoration:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:14.5px;
+  }
+  .social-bar a:hover{opacity:.8;}
+  .social-bar img{width:22px; height:22px; display:block;}
+  @media (max-width:640px){
+    .social-bar{gap:20px; padding:14px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="signup-panel">
+    <a class="logo" href="index.html"><img src="SCEAFinalLogoWhite.png" alt="South Carolina Equine Alliance"></a>
+    <h1>Stay Up to Date</h1>
+    <p class="sub">Get the latest news on South Carolina's horse industry, straight to your inbox.</p>
+
+    <form class="gate" id="signupForm">
+      <input type="text" name="name" placeholder="Name" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="text" name="zip" placeholder="Zip Code" required>
+      <input type="tel" name="phone" placeholder="Cell Phone" required>
+      <label class="form-consent">
+        <input type="checkbox" name="sms_optin" required>
+        <span>By providing your information and checking the box, you consent to receive calls, emails and text messages. Msg &amp; data rates may apply. Msg frequency may vary. Messaging may include requests for donation. Reply &ldquo;STOP&rdquo; to opt-out &amp; &ldquo;HELP&rdquo; for help. View <a href="privacy-policy.html">Mobile Terms of Service &amp; Privacy Policy</a> for more info.</span>
+      </label>
+      <button type="submit" id="signupBtn">Get to the Gate</button>
+      <div class="form-status" id="signupStatus"></div>
+    </form>
+
+    <div class="signup-divider"><span>or</span></div>
+    <a class="member-cta" href="join.html">Become a Member</a>
+
+    <div class="panel-footer">
+      &copy; 2026 South Carolina Equine Alliance.<br>
+      <a href="privacy-policy.html">Mobile Terms of Service &amp; Privacy Policy</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="content-hero">
+      <img src="photos/hunter-aiken-portrait-1000.webp" alt="Hunter clearing a fence at Aiken Horse Park" loading="lazy">
+    </div>
+    <div class="content-inner">
+      <h2>A Billion-Dollar Industry, Right Here in South Carolina</h2>
+      <p>South Carolina Equine Alliance members represent every segment of the industry &mdash; from thoroughbred breeders to harness racers to the farmers who grow our feed to fans of the Carolina Cup.</p>
+
+      <div class="impact-stats">
+        <div class="impact-stat">
+          <div class="impact-num">$1.9B</div>
+          <div class="impact-label">Total Annual<br>Economic Impact</div>
+        </div>
+        <div class="impact-stat">
+          <div class="impact-num">28,545</div>
+          <div class="impact-label">Jobs Supported<br>Statewide</div>
+        </div>
+        <div class="impact-stat">
+          <div class="impact-num">$1.0B+</div>
+          <div class="impact-label">In Labor Income for<br>South Carolinians</div>
+        </div>
+      </div>
+      <p class="impact-source">
+        Source: <em>2019 Equine Impact Study</em>, South Carolina Department of Agriculture &amp; the University of South Carolina.
+        <a href="https://agriculture.sc.gov/wp-content/uploads/2019/03/2019EquineImpactStudy.pdf" target="_blank" rel="noopener">Read the full report &rarr;</a>
+      </p>
+
+      <h2 style="margin-top:36px;">Nearly 300 Years in the Making</h2>
+      <p>Horses have been a crucial part of South Carolina&rsquo;s economy and heritage since the very first race was run here in 1734. The Palmetto State has a nearly 300-year history with the horse industry and the partnership continues to flourish to this day!</p>
+      <div class="heritage-stat">
+        <div class="num">1734<span>First race run</span></div>
+        <div class="num">290+<span>Years of partnership</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="social-bar">
+  <a href="https://www.facebook.com/people/South-Carolina-Equine-Alliance/61594525253933/" target="_blank" rel="noopener" aria-label="Facebook">
+    <img src="fb.svg" alt="">
+    <span>South Carolina Equine Alliance</span>
+  </a>
+  <a href="https://instagram.com/scequinealliance" target="_blank" rel="noopener" aria-label="Instagram">
+    <img src="ig.svg" alt="">
+    <span>@scequinealliance</span>
+  </a>
+  <a href="https://x.com/SCEAlliance" target="_blank" rel="noopener" aria-label="X">
+    <img src="x.svg" alt="">
+    <span>@SCEAlliance</span>
+  </a>
+</div>
+
+<script>
+  const signupForm = document.getElementById("signupForm");
+  const signupBtn = document.getElementById("signupBtn");
+  const signupStatus = document.getElementById("signupStatus");
+
+  signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    signupBtn.disabled = true;
+    signupBtn.textContent = "Signing up...";
+    signupStatus.className = "form-status";
+    signupStatus.textContent = "";
+
+    const payload = Object.fromEntries(new FormData(signupForm).entries());
+
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Request failed");
+      signupStatus.className = "form-status success";
+      signupStatus.textContent = "You're signed up! Thanks for staying in the loop.";
+      signupForm.reset();
+    } catch (err) {
+      signupStatus.className = "form-status error";
+      signupStatus.textContent = "Something went wrong. Please try again or email info@scequinealliance.com.";
+    } finally {
+      signupBtn.disabled = false;
+      signupBtn.textContent = "Get to the Gate";
+    }
+  });
+</script>
+
+</body>
+</html>
